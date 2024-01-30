@@ -121,7 +121,6 @@ externalTests:
 
 ```
 
-### Settings
 
 - **`endpoints`**:\
   A list of Ethereum consensus and execution clients. Each endpoint includes URLs for both RPC endpoints and a name for reference in subsequent tests.
