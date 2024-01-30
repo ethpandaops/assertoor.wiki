@@ -80,7 +80,7 @@ It contains general settings, endpoints, validator names, global variables, and 
 
 The configuration file is structured as follows:
 
-```
+```yaml
 endpoints:
   - name: "node-1"
     executionUrl: "http://127.0.0.1:8545"
