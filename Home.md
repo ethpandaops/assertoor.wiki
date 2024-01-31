@@ -241,10 +241,10 @@ The following sections will detail individual tasks within these categories, pro
 
 ## `check_clients_are_healthy` Task
 
-#### Description
+##### Description
 The `check_clients_are_healthy` task is designed to ensure the health of specified clients. It verifies if the clients are reachable and synchronized on the same network.
 
-#### Configuration Parameters
+##### Configuration Parameters
 
 - **`clientNamePatterns`**:\
   An array of endpoint names to be checked. If left empty, the task checks all clients. Use this to target specific clients for health checks.
@@ -264,7 +264,7 @@ The `check_clients_are_healthy` task is designed to ensure the health of specifi
 - **`minClientCount`**:\
   The minimum number of clients that must match the `clientNamePatterns` and pass the health checks for the task to succeed. A value of 0 indicates that all matching clients need to pass the health check. Use this to set a threshold for the number of healthy clients required by your test scenario.
 
-#### Defaults
+##### Defaults
 
 These are the default settings for the `check_clients_are_healthy` task:
 
