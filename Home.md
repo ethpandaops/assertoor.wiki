@@ -204,13 +204,13 @@ Tasks in Assertoor are fundamental building blocks for constructing comprehensiv
 
 When a task is executed, it goes through different states and yields specific results:
 
-### Task States
+**Task States**
 
 1. **`pending`**: The initial state of a task before execution.
 2. **`running`**: The state when a task is actively being executed by the task scheduler.
 3. **`completed`**: The final state indicating that a task has finished its execution (regardless of success or failure).
 
-### Task Results
+**Task Results**
 
 The result of a task indicates its outcome and can change at any point during its execution:
 
