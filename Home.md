@@ -243,8 +243,8 @@ The `check_clients_are_healthy` task is designed to ensure the health of specifi
 
 ### Configuration Parameters
 
-- **`clientNamePatterns`**:\
-  An array of endpoint names to be checked. If left empty, the task checks all clients. Use this to target specific clients for health checks.
+- **`clientPattern`**:\
+  A regular expression pattern used to specify which clients to check. This allows for targeted health checks of specific clients or groups of clients within the network. A blank pattern targets all clients.
 
 - **`pollInterval`**:\
   The interval at which the health check is performed. Set this to define how frequently the task should check the clients' health.
@@ -268,7 +268,7 @@ These are the default settings for the `check_clients_are_healthy` task:
 ```yaml
 - name: check_clients_are_healthy
   config:
-    clientNamePatterns: []
+    clientPattern: ""
     pollInterval: 5s
     skipConsensusCheck: false
     skipExecutionCheck: false
@@ -552,8 +552,8 @@ The `check_consensus_sync_status` task checks the synchronization status of cons
 
 ### Configuration Parameters
 
-- **`clientNamePatterns`**:\
-  Regex patterns for selecting specific consensus clients by name. The default `".*"` targets all clients.
+- **`clientPattern`**:\
+  A regular expression pattern used to specify which clients to check. This allows for targeted health checks of specific clients or groups of clients within the network. A blank pattern targets all clients.
 
 - **`pollInterval`**:\
   The frequency for checking the clients' sync status.
@@ -583,7 +583,7 @@ Default settings for the `check_consensus_sync_status` task:
 ```yaml
 - name: check_consensus_sync_status
   config:
-    clientNamePatterns: [".*"]
+    clientPattern: ""
     pollInterval: 5s
     expectSyncing: false
     expectOptimistic: false
@@ -634,8 +634,8 @@ The `check_execution_sync_status` task checks the synchronization status of exec
 
 ### Configuration Parameters
 
-- **`clientNamePatterns`**:\
-  Regular expression patterns for selecting specific execution clients by name. The default pattern `".*"` targets all clients.
+- **`clientPattern`**:\
+  A regular expression pattern used to specify which clients to check. This allows for targeted health checks of specific clients or groups of clients within the network. A blank pattern targets all clients.
 
 - **`pollInterval`**:\
   The interval at which the task checks the clients' sync status. This defines the frequency of the synchronization checks.
@@ -662,7 +662,7 @@ These are the default settings for the `check_execution_sync_status` task:
 ```yaml
 - name: check_execution_sync_status
   config:
-    clientNamePatterns: [".*"]
+    clientPattern: ""
     pollInterval: 5s
     expectSyncing: false
     expectMinPercent: 100
@@ -744,7 +744,11 @@ The `generate_blob_transactions` task creates and sends a large number of blob t
   The amount of ETH (in Wei) to be sent in each blob transaction.
 
 - **`clientPattern`**:\
-  A regex pattern to select the specific client endpoint for sending transactions. If empty, any endpoint is used.
+  A regex pattern for selecting specific client endpoints to send transactions. If unspecified, transactions are sent through any available endpoint.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain client endpoints from being used for sending transactions. This allows for more precise control over which clients are utilized.
+
 
 ### Defaults
 
@@ -776,6 +780,7 @@ Default settings for the `generate_blob_transactions` task:
     randomAmount: false
     amount: "0"
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_bls_changes` Task
 
@@ -803,7 +808,11 @@ The `generate_bls_changes` task is responsible for generating BLS changes and se
   The address to which the validators' withdrawal credentials will be set. This defines the new target for the validators' funds after the BLS key change.
 
 - **`clientPattern`**:\
-  A regex pattern to select the specific client endpoint for sending BLS change operations. If empty, any available endpoint is used.
+  A regex pattern for selecting specific client endpoints to send the BLS change operations. If unspecified, any available endpoint is used.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain client endpoints from being utilized for BLS change operations. This parameter allows for excluding specific clients from the task, offering finer control over client selection.
+
 
 ### Defaults
 
@@ -819,6 +828,7 @@ Default settings for the `generate_bls_changes` task:
     indexCount: 0
     targetAddress: ""
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_child_wallet` Task
 
@@ -906,7 +916,11 @@ The `generate_deposits` task focuses on creating deposit transactions and sendin
   The maximum tip cap for each deposit transaction. This controls the tip or priority fee for each transaction.
 
 - **`clientPattern`**:\
-  A regex pattern for selecting a specific client endpoint to send the deposit transactions. If left empty, any available endpoint will be used.
+  A regex pattern to select specific client endpoints for sending deposit transactions. If left blank, any available endpoint will be used.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain clients from being used for deposit transactions. This parameter adds an extra layer of control over client selection.
+
 
 ### Defaults
 
@@ -925,6 +939,7 @@ Default settings for the `generate_deposits` task:
     depositTxFeeCap: 100000000000
     depositTxTipCap: 1000000000
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_eoa_transactions` Task
 
@@ -998,7 +1013,11 @@ The task is intended for mass transaction generation.
   The amount of ETH (in wei) to be sent in each transaction.
 
 - **`clientPattern`**:\
-  A regex pattern for selecting a specific client endpoint for transaction sending.
+  A regex pattern for selecting specific client endpoints for sending the transactions. This allows targeting particular clients or groups for transaction dispatch.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain client endpoints from being used to send the transactions. This feature provides an additional layer of control by allowing the exclusion of specific clients, which can be useful for testing under various network scenarios.
+
 
 ### Defaults
 
@@ -1029,6 +1048,7 @@ Default settings for the `generate_eoa_transactions` task:
     randomAmount: false
     amount: "0"
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_exits` Task
 
@@ -1053,7 +1073,11 @@ The `generate_exits` task is designed to create and send voluntary exit transact
   The number of validator keys to generate from the mnemonic, determining how many unique exit transactions will be created.
 
 - **`clientPattern`**:\
-  A regex pattern for selecting a specific client endpoint for sending the exit transactions. If left empty, any available endpoint will be used.
+  A regex pattern for selecting specific client endpoints for sending the exit transactions. If left empty, any available endpoint will be used.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain client endpoints from being used for exit transactions. This parameter adds a layer of control by allowing the exclusion of specific clients, which can be useful for testing under various network scenarios.
+
 
 ### Defaults
 
@@ -1068,6 +1092,7 @@ Default settings for the `generate_exits` task:
     startIndex: 0
     indexCount: 0
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_slashings` Task
 
@@ -1096,8 +1121,12 @@ It's important to note that while the slashing operations are sent to the networ
 - **`indexCount`**:\
   The number of validator keys to generate from the mnemonic, indicating how many distinct slashing operations will be created.
 
-- **`clientPattern`**:\
-  A regex pattern to select specific client endpoints for sending the slashing operations. If not specified, the task will use any available endpoint.
+  - **`clientPattern`**:\
+  A regex pattern for selecting specific client endpoints to send the slashing operations. If not specified, the task will use any available endpoint.
+
+- **`excludeClientPattern`**:
+  A regex pattern to exclude certain clients from being used for slashing operations. This feature provides an additional layer of control by allowing the exclusion of specific clients, which can be useful for testing under various network conditions.
+
 
 ### Defaults
 
@@ -1113,6 +1142,7 @@ Default settings for the `generate_slashings` task:
     startIndex: 0
     indexCount: 0
     clientPattern: ""
+    excludeClientPattern: ""
 ```
 ## `generate_transaction` Task
 
@@ -1164,7 +1194,10 @@ The `generate_transaction` task creates and sends a single transaction to the ne
   The amount of cryptocurrency to be sent in the transaction.
 
 - **`clientPattern`**:\
-  A regex pattern for selecting a specific client endpoint for sending the transaction.
+  A regex pattern to select specific client endpoints for sending the transaction.
+
+- **`excludeClientPattern`**:\
+  A regex pattern to exclude certain clients from being used for sending the transaction.
 
 - **`awaitReceipt`**:\
   If `false`, the task succeeds immediately after sending the transaction without waiting for the receipt. If `true`, it waits for the receipt.
@@ -1184,6 +1217,9 @@ The `generate_transaction` task creates and sends a single transaction to the ne
 
 - **`transactionHashResultVar`**:\
   The variable name to store the transaction hash, available for use by subsequent tasks.
+
+- **`transactionReceiptResultVar`**:\
+  The variable name to store the full transaction receipt, available for use by subsequent tasks.
 
 - **`contractAddressResultVar`**:\
   The variable name to store the deployed contract address if the transaction was a contract deployment, available for use by subsequent tasks.
@@ -1210,11 +1246,13 @@ Default settings for the `generate_transaction` task:
     randomAmount: false
     amount: "0"
     clientPattern: ""
+    excludeClientPattern: ""
     awaitReceipt: true
     failOnReject: false
     failOnSuccess: false
     expectEvents: []
     transactionHashResultVar: ""
+    transactionReceiptResultVar: ""
     contractAddressResultVar: ""
 ```
 ## `run_command` Task
