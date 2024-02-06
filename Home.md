@@ -274,7 +274,7 @@ These are the default settings for the `check_clients_are_healthy` task:
     skipExecutionCheck: false
     expectUnhealthy: false
     minClientCount: 0
- ```## `check_consensus_attestation_stats` Task
+```## `check_consensus_attestation_stats` Task
 
 ### Description
 The `check_consensus_attestation_stats` task is designed to monitor attestation voting statistics on the consensus chain, ensuring that voting patterns align with specified criteria.
