@@ -69,6 +69,7 @@ To stop and remove the Assertoor container, execute:
   ```
   docker rm -f assertoor
   ```
+
 # Configuring Assertoor
 
 The Assertoor test configuration file is a crucial component that outlines the structure and parameters of your tests. \
@@ -146,6 +147,7 @@ externalTests:
 - **`externalTests`**:\
   This feature enables the integration of tests that are defined in separate files, fostering a modular and scalable test configuration approach. \
   It allows for better organization and management of complex testing scenarios.
+
 # Task Configuration
 
 Each task in Assertoor is defined with specific parameters to control its execution. Here's a breakdown of how to configure a task:
@@ -1548,3 +1550,4 @@ Default settings for the `sleep` task:
   config:
     duration: 0s
 ```
+
