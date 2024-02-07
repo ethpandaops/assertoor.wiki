@@ -276,7 +276,8 @@ These are the default settings for the `check_clients_are_healthy` task:
     skipExecutionCheck: false
     expectUnhealthy: false
     minClientCount: 0
-```## `check_consensus_attestation_stats` Task
+```
+## `check_consensus_attestation_stats` Task
 
 ### Description
 The `check_consensus_attestation_stats` task is designed to monitor attestation voting statistics on the consensus chain, ensuring that voting patterns align with specified criteria.
@@ -484,7 +485,8 @@ These are the default settings for the `check_consensus_proposer_duty` task:
     validatorIndex: null
     maxSlotDistance: 0
     failOnCheckMiss: false
-```## `check_consensus_reorgs` Task
+```
+## `check_consensus_reorgs` Task
 
 ### Description
 The `check_consensus_reorgs` task is designed to monitor for reorganizations (reorgs) in the consensus layer of the blockchain. Reorgs occur when the blockchain switches to a different chain due to more blocks being added to it, which can be a normal part of blockchain operation or indicate issues.
