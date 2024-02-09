@@ -371,6 +371,22 @@ The `check_consensus_block_proposals` task checks consensus block proposals to m
 - **`minBlobCount`**:\
   The minimum number of blob sidecars (extra data packets) in a block.
 
+- **`expectDeposits`**:\
+  A list of validator public keys expected to have deposit operations included in the block.
+
+- **`expectExits`**:\
+  A list of validator public keys expected to have exit operations included in the block.
+
+- **`expectSlashings`**:\
+  A list of expected slashing operations in the block, each specified as an object with a `publicKey` and a `slashingType` ("attester" or "proposer"). If `slashingType` is omitted, any type of slashing is accepted.
+
+- **`expectBlsChanges`**:\
+  A list of expected BLS change operations in the block, each as an object with a `publicKey` and the target `address` (optional).
+
+- **`expectWithdrawals`**:\
+  A list of expected withdrawal operations in the block, each as an object with a `publicKey`, `address`, and a `minAmount` specifying the minimum amount expected for the withdrawal.
+
+
 ### Defaults
 
 These are the default settings for the `check_consensus_block_proposals` task:
@@ -391,6 +407,11 @@ These are the default settings for the `check_consensus_block_proposals` task:
     minWithdrawalCount: 0
     minTransactionCount: 0
     minBlobCount: 0
+    expectDeposits: []
+    expectExits: []
+    expectSlashings: []
+    expectBlsChanges: []
+    expectWithdrawals: []
 ```
 ## `check_consensus_finality` Task
 
@@ -931,6 +952,21 @@ The `generate_deposits` task focuses on creating deposit transactions and sendin
 - **`excludeClientPattern`**:\
   A regex pattern to exclude certain clients from being used for deposit transactions. This parameter adds an extra layer of control over client selection.
 
+- **`awaitReceipt`**:\
+  If set to `true`, the task waits for a receipt for each deposit transaction, ensuring they are confirmed on the network.
+
+- **`failOnReject`**:\
+  Determines whether the task should fail if any deposit transaction is rejected by the network.
+
+- **`depositTransactionsResultVar`**:\
+  The variable where the hashes of the generated deposit transactions will be stored.
+
+- **`depositReceiptsResultVar`**:\
+  The variable for storing the receipts of the deposit transactions, applicable if `awaitReceipt` is `true`.
+
+- **`validatorPubkeysResultVar`**:\
+  The variable where the public keys of the validators associated with the generated deposits will be stored.
+
 
 ### Defaults
 
@@ -951,6 +987,11 @@ Default settings for the `generate_deposits` task:
     depositTxTipCap: 1000000000
     clientPattern: ""
     excludeClientPattern: ""
+    awaitReceipt: false
+    failOnReject: false
+    depositTransactionsResultVar: ""
+    depositReceiptsResultVar: ""
+    validatorPubkeysResultVar: ""
 ```
 ## `generate_eoa_transactions` Task
 
@@ -1104,6 +1145,25 @@ Default settings for the `generate_exits` task:
     indexCount: 0
     clientPattern: ""
     excludeClientPattern: ""
+```
+## `generate_random_mnemonic` Task
+
+### Description
+The `generate_random_mnemonic` task is designed to create a random mnemonic phrase. This task is particularly useful in scenarios where generating new wallets or accounts is necessary for testing purposes. A mnemonic phrase, often used in cryptocurrency wallets, is a set of words that can be translated into a binary seed, which in turn can be used to generate wallet addresses.
+
+### Configuration Parameters
+
+- **`mnemonicResultVar`**:
+  The name of the variable where the generated mnemonic will be stored. This allows the mnemonic to be used in subsequent tasks, enabling the dynamic creation of wallets or accounts based on the mnemonic.
+
+### Defaults
+
+Default settings for the `generate_random_mnemonic` task:
+
+```yaml
+- name: generate_random_mnemonic
+  config:
+    mnemonicResultVar: ""
 ```
 ## `generate_slashings` Task
 
