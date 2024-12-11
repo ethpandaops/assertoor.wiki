@@ -433,7 +433,7 @@ These are the default settings for the `check_consensus_attestation_stats` task:
 ## `check_consensus_block_proposals` Task
 
 ### Description
-The `check_consensus_block_proposals` task checks consensus block proposals to make sure they meet certain requirements. It looks at various details of the blocks to confirm they follow the rules or patterns you set.
+The `check_consensus_block_proposals` task assesses consensus block proposals against specified criteria to ensure they comply with expected blockchain operations and standards. This task is crucial for validating the integrity and content of blocks proposed on the consensus layer.
 
 ### Configuration Parameters
 
@@ -441,63 +441,86 @@ The `check_consensus_block_proposals` task checks consensus block proposals to m
   The number of blocks that need to match your criteria for the task to be successful.
 
 - **`graffitiPattern`**:\
-  A pattern to match the graffiti on the blocks.
+  A regex pattern to match against the graffiti field of the block, allowing for specific textual content verification.
 
 - **`validatorNamePattern`**:\
-  A pattern to identify blocks by the names of their validators.
+  A regex pattern to select validators by name involved in block proposals.
 
 - **`extraDataPattern`**:\
-  A pattern to match the execution layer extra data on the blocks.
+  A regex pattern to validate the extra data field within the block header.
 
 - **`minAttestationCount`**:\
-  The minimum number of attestations (votes or approvals) in a block.
+  The minimum number of attestations required in the block to satisfy the check.
 
 - **`minDepositCount`**:\
-  The minimum number of deposit actions required in a block.
+  The minimum number of deposit events that must be included in the block.
 
 - **`minExitCount`**:\
-  The minimum number of exit operations in a block.
+  The minimum number of validator exits required in the block.
 
 - **`minSlashingCount`**:\
-  The minimum total number of slashing events (penalties for bad actions) in a block.
+  The minimum number of slashing events the block must contain.
 
 - **`minAttesterSlashingCount`**:\
-  The minimum number of attester slashings in a block.
+  The minimum number of attester slashing operations required in the block.
 
 - **`minProposerSlashingCount`**:\
-  The minimum number of proposer slashings in a block.
+  The minimum number of proposer slashing operations the block must include.
 
 - **`minBlsChangeCount`**:\
-  The minimum number of BLS changes in a block.
+  The minimum number of BLS key changes needed in the block.
 
 - **`minWithdrawalCount`**:\
-  The minimum number of withdrawal actions in a block.
+  The minimum number of withdrawals that must be processed in the block.
 
 - **`minTransactionCount`**:\
-  The minimum total number of transactions (any type) needed in a block.
+  The minimum number of transactions (of any type) required in the block.
 
 - **`minBlobCount`**:\
-  The minimum number of blob sidecars (extra data packets) in a block.
+  The minimum number of blob sidecars that must be included in the block.
+
+- **`minDepositRequestCount`**:\
+  The minimum number of deposit request operations needed in the block.
+
+- **`minWithdrawalRequestCount`**:\
+  The minimum number of withdrawal requests required in the block.
+
+- **`minConsolidationRequestCount`**:\
+  The minimum number of consolidation requests that the block must include.
 
 - **`expectDeposits`**:\
-  A list of validator public keys expected to have deposit operations included in the block.
+  A list of validator public keys, specifying which validators should have deposit transactions included in the block.
 
 - **`expectExits`**:\
-  A list of validator public keys expected to have exit operations included in the block.
+  A list of validator public keys indicating which validators should have exit transactions included in the block.
 
 - **`expectSlashings`**:\
-  A list of expected slashing operations in the block, each specified as an object with a `publicKey` and a `slashingType` ("attester" or "proposer"). If `slashingType` is omitted, any type of slashing is accepted.
+  A list detailing expected slashing operations in the block, with each entry specifying a public key and a slashing type (`attester` or `proposer`). If the slashing type is omitted, any type of slashing is accepted.
+  `{publicKey: "0x0000...", slashingType: "attester"|"proposer"}`
 
 - **`expectBlsChanges`**:\
-  A list of expected BLS change operations in the block, each as an object with a `publicKey` and the target `address` (optional).
+  Specifies expected BLS key changes in the block, with each object detailing a public key and a new address for the key change.
+  `{publicKey: "0x0000...", address: "0x00..."}`
 
 - **`expectWithdrawals`**:\
-  A list of expected withdrawal operations in the block, each as an object with a `publicKey`, `address`, and a `minAmount` specifying the minimum amount expected for the withdrawal.
+  Specifies expected withdrawal operations, including public keys, destination addresses, and minimum withdrawal amounts.
+  `{publicKey: "0x0000...", address: "0x00...", minAmount: 0}`
 
+- **`expectDepositRequests`**:\
+  Specifies expected deposit request operations, each object detailing the public key, withdrawal credentials, and deposit amount.
+  `{publicKey:"0x0000...", withdrawalCredentials: "0x0000...", amount: 0}`
+
+- **`expectWithdrawalRequests`**:\
+  Specifies expected withdrawal request operations, each detailing the source address, validator public key, and amount to be withdrawn.
+  `{sourceAddress:"0x0000...", validatorPubkey: "0x0000...", amount: 0}`
+
+- **`expectConsolidationRequests`**:\
+  Specifies expected consolidation request operations, each specifying source addresses, source public keys, and target public keys for consolidation.
+  `{sourceAddress:"0x0000...", sourcePubkey: "0x0000...", targetPubkey: "0x0000..."}`
 
 ### Defaults
 
-These are the default settings for the `check_consensus_block_proposals` task:
+Default settings for the `check_consensus_block_proposals` task:
 
 ```yaml
 - name: check_consensus_block_proposals
@@ -516,11 +539,17 @@ These are the default settings for the `check_consensus_block_proposals` task:
     minWithdrawalCount: 0
     minTransactionCount: 0
     minBlobCount: 0
+    minDepositRequestCount: 0
+    minWithdrawalRequestCount: 0
+    minConsolidationRequestCount: 0
     expectDeposits: []
     expectExits: []
     expectSlashings: []
     expectBlsChanges: []
     expectWithdrawals: []
+    expectDepositRequests: []
+    expectWithdrawalRequests: []
+    expectConsolidationRequests: []
 ```
 ## `check_consensus_finality` Task
 
@@ -780,6 +809,58 @@ These are the default settings for the `check_consensus_validator_status` task:
     failOnCheckMiss: false
     validatorInfoResultVar: ""
 ```
+## `check_eth_call` Task
+
+### Description
+The `check_eth_call` task verifies the response from an `eth_call` transaction on the Ethereum blockchain. This task is essential for validating contract interactions that do not require gas or change the state of the blockchain but need to be tested for expected outcomes.
+
+### Configuration Parameters
+
+- **`ethCallData`**:
+  The data to be sent in the eth_call transaction, encoded as a hex string. This typically includes the function signature and arguments for contract interactions.
+
+- **`expectResult`**:
+  The expected result of the `eth_call` transaction, expressed as a hex string. This is the value that the call is expected to return under normal circumstances and makes the task succeed.
+
+- **`ignoreResults`**:
+  An array of results that, if returned from the `eth_call`, should be ignored. This allows the task to be flexible by acknowledging and skipping known but irrelevant results.
+
+- **`callAddress`**:
+  The contract address targeted by the `eth_call`. This should be the address of the contract whose methods are being invoked.
+
+- **`blockNumber`**:
+  Specifies the block number at which the state should be queried. A value of `0` typically indicates the latest block.
+
+- **`failOnMismatch`**:
+  Determines whether the task should fail if the result of the `eth_call` does not match the `expectResult` and is not in the list of `ignoreResults`. If set to `false`, the task will not fail on a result mismatch, allowing further actions or checks to proceed.
+
+- **`clientPattern`**:
+  A regex pattern to select specific client endpoints for sending the `eth_call`. This allows targeting of appropriate nodes within the network.
+
+- **`excludeClientPattern`**:
+  A regex pattern to exclude certain clients from being used to make the `eth_call`, optimizing the selection of nodes based on the test scenario.
+
+### Outputs
+
+- **`callResult`**:
+  The result of the `eth_call` transaction, returned as a hex string. This output provides direct feedback from the contract method being invoked and is crucial for verifying the result with custom logic.
+
+### Defaults
+
+Default settings for the `check_eth_call` task:
+
+```yaml
+- name: check_eth_call
+  config:
+    ethCallData: "0x"
+    expectResult: ""
+    ignoreResults: []
+    callAddress: "0x0000000000000000000000000000000000000000"
+    blockNumber: 0
+    failOnMismatch: false
+    clientPattern: ""
+    excludeClientPattern: ""
+```
 ## `check_execution_sync_status` Task
 
 ### Description
@@ -1033,6 +1114,108 @@ Default settings for the `generate_child_wallet` task:
     prefundTipCap: "1000000000"
     walletAddressResultVar: ""
     walletPrivateKeyResultVar: ""
+```
+## `generate_consolidations` Task
+
+### Description
+The `generate_consolidations` task is designed to create and send consolidation transactions to the Ethereum network. Consolidations are specialized transactions used for consolidating multiple validator balances into a single validator, optimizing the management and operation of validators within the network.
+
+The source validators can be specified in two ways:
+- By providing `sourceMnemonic`, `sourceStartIndex` & `sourceIndexCount` to select the source validators by the pubkeys derived from the mnemonic & key range
+- By providing `sourceStartValidatorIndex` & `sourceIndexCount` to select the source validators by their validator index
+
+### Configuration Parameters
+
+- **`limitPerSlot`**:
+  Specifies the maximum number of consolidation transactions allowed per slot.
+
+- **`limitTotal`**:
+  Sets the total allowable number of consolidation transactions that the task can generate.
+
+- **`limitPending`**:
+  Defines the maximum number of pending consolidation transactions allowed at any given time.
+
+- **`sourceMnemonic`**:
+  The mnemonic used to derive source validator keys; these validators are getting consolidated into the target validator.
+
+- **`sourceStartIndex`**:
+  The starting index for key derivation from the source mnemonic, identifying the first source validator in the consolidation process.
+
+- **`sourceStartValidatorIndex`**:
+  The exact starting validator index from which to begin consolidation, providing precise control over the selection of source validators.
+
+- **`sourceIndexCount`**:
+  The number of validators to include in the consolidation process from the source mnemonic.
+
+- **`targetPublicKey`**:
+  The public key of the target validator to which all consolidated funds will be transferred.
+
+- **`targetValidatorIndex`**:
+  The index of the target validator to which all consolidated funds will be transferred. (alternative to targetPublicKey)
+
+- **`consolidationEpoch`**:
+  The specific blockchain epoch during which the consolidations are to be executed, aligning the transactions with defined blockchain timings.
+
+- **`walletPrivkey`**:
+  The private key of the wallet initiating the consolidation transactions, necessary for transaction authorization.
+  This wallet must be set as withdrawal address for the source & target validator for successful consolidation.
+
+- **`consolidationContract`**:
+  The address of the contract on the blockchain that handles the consolidation operations.
+
+- **`txAmount`**:
+  The amount of ETH to be sent to the consolidation contract in each transaction (for consolidation fees).
+
+- **`txFeeCap`**:
+  The maximum fee cap for each transaction, controlling the cost associated with the consolidation.
+
+- **`txTipCap`**:
+  The tip cap for each transaction, influencing transaction priority.
+
+- **`txGasLimit`**:
+  The gas limit for each transaction, ensuring transactions are executed within the cost constraints.
+
+- **`clientPattern`**:
+  A regex pattern to select specific clients for sending the transactions, targeting appropriate network nodes.
+
+- **`excludeClientPattern`**:
+  A regex pattern to exclude certain clients from sending transactions, optimizing network interactions.
+
+- **`awaitReceipt`**:
+  When enabled, the task waits for a receipt for each transaction, confirming execution on the network.
+
+- **`failOnReject`**:
+  Determines if the task should fail upon transaction rejection, enhancing error handling.
+
+### Defaults
+
+Default settings for the `generate_consolidations` task:
+
+```yaml
+- name: generate_consolidations
+  config:
+    limitPerSlot: 0
+    limitTotal: 0
+    limitPending: 0
+    sourceMnemonic: ""
+    sourceStartIndex: 0
+    sourceStartValidatorIndex: null
+    sourceIndexCount: 0
+    targetValidatorIndex: null
+    targetPublicKey: ""
+    consolidationEpoch: null
+    walletPrivkey: ""
+    consolidationContract: 0x01aBEa29659e5e97C95107F20bb753cD3e09bBBb
+    txAmount: "500000000000000000"
+    txFeeCap: "100000000000"
+    txTipCap: "1000000000"
+    txGasLimit: 100000
+    clientPattern: ""
+    excludeClientPattern: ""
+    awaitReceipt: false
+    failOnReject: false
+    consolidationTransactionsResultVar: ""
+    consolidationReceiptsResultVar: ""
 ```
 ## `generate_deposits` Task
 
@@ -1369,6 +1552,9 @@ The `generate_transaction` task creates and sends a single transaction to the ne
 - **`blobTxType`**:\
   If `true`, generates a blob (type 3) transaction. Otherwise, a dynamic fee (type 2) transaction is used.
 
+- **`setCodeTxType`**:\
+  If `true`, generates a set code (type 4) transaction. Otherwise, a dynamic fee (type 2) transaction is used.
+
 - **`blobFeeCap`**:\
   The fee cap for blob transactions. Used only if `blobTxType` is `true`.
 
@@ -1396,11 +1582,20 @@ The `generate_transaction` task creates and sends a single transaction to the ne
 - **`blobData`**:\
   Data for the blob component of the transaction. Used only if `blobTxType` is `true`.
 
+- **`authorizations`**:\
+  EOA code authorizations. Used only if `setCodeTxType` is `true`.
+  ```yaml
+  - { "chainId": 0, "nonce": null, "codeAddress": "0x000...", "signerPrivkey": "000..." }
+  ```
+
 - **`randomAmount`**:\
   If `true`, the transaction amount is randomized.
 
 - **`amount`**:\
   The amount of cryptocurrency to be sent in the transaction.
+
+- **`nonce`**:\
+  The nonce for the transaction. If not set, the nonce is incremented by 1.
 
 - **`clientPattern`**:\
   A regex pattern to select specific client endpoints for sending the transaction.
@@ -1443,6 +1638,7 @@ Default settings for the `generate_transaction` task:
     privateKey: ""
     legacyTxType: false
     blobTxType: false
+    setCodeTxType: false
     blobFeeCap: null
     feeCap: "100000000000"
     tipCap: "1000000000"
@@ -1452,8 +1648,10 @@ Default settings for the `generate_transaction` task:
     contractDeployment: false
     callData: ""
     blobData: ""
+    authorizations: []
     randomAmount: false
     amount: "0"
+    nonce: null
     clientPattern: ""
     excludeClientPattern: ""
     awaitReceipt: true
@@ -1464,7 +1662,98 @@ Default settings for the `generate_transaction` task:
     transactionReceiptResultVar: ""
     contractAddressResultVar: ""
 ```
-## `get_consensus_specs` Task
+## `generate_withdrawal_requests` Task
+
+### Description
+The `generate_withdrawal_requests` task facilitates the generation and submission of withdrawal requests to the Ethereum network. This task is crucial for simulating the process of withdrawing funds or exiting validators as part of execution layer triggered staking operations.
+
+The source validators can be specified in three ways:
+- By providing `sourcePubkey`, which is used as static pubkey for all requests
+- By providing `sourceMnemonic`, `sourceStartIndex` & `sourceIndexCount` to select the source validators by the pubkeys derived from the mnemonic & key range
+- By providing `sourceStartValidatorIndex` & `sourceIndexCount` to select the source validators by their validator index
+
+### Configuration Parameters
+
+- **`limitPerSlot`**:
+  Specifies the maximum number of withdrawal requests allowed per slot, managing network load and ensuring efficient processing.
+
+- **`limitTotal`**:
+  Sets an upper limit on the total number of withdrawal requests that can be generated by this task.
+
+- **`limitPending`**:
+  Defines the maximum number of pending withdrawal requests allowed at any given time.
+
+- **`sourcePubkey`**:
+  The static pubkey to include in the withdrawal requests.
+
+- **`sourceMnemonic`**:
+  The mnemonic used to derive source validator keys from which withdrawals will be requested.
+
+- **`sourceStartIndex`**:
+  The starting index for key derivation from the source mnemonic.
+
+- **`sourceStartValidatorIndex`**:
+  An alternative to using `sourceMnemonic` and `sourceStartIndex`, this directly specifies the starting validator index for withdrawal requests.
+
+- **`sourceIndexCount`**:
+  The number of validators to include in the withdrawal process from the specified starting index.
+
+- **`withdrawAmount`**:
+  The amount in gwei to be withdrawn per request. Setting this to `0` triggers a full exit for the validator.
+
+- **`walletPrivkey`**:
+  The private key of the wallet initiating the withdrawal requests, necessary for transaction authorization.
+
+- **`withdrawalContract`**:
+  The address of the smart contract that handles the withdrawal requests on the blockchain.
+
+- **`txAmount`**, **`txFeeCap`**, **`txTipCap`**, **`txGasLimit`**:
+  Transaction parameters including the amount to be transferred, fee cap, tip cap, and gas limit, which dictate the economic aspects of the withdrawal transactions.
+
+- **`clientPattern`**, **`excludeClientPattern`**:
+  Regular expressions for selecting or excluding specific client endpoints for sending the withdrawal requests.
+
+- **`awaitReceipt`**:
+  Specifies whether to wait for a receipt confirmation for each transaction, confirming execution on the network.
+
+- **`failOnReject`**:
+  Determines if the task should fail upon transaction rejection, enhancing error handling and response strategies.
+
+### Outputs
+
+- **`transactionHashes`**:
+  A list of hashes for the transactions that have been sent. This output provides identifiers for tracking the transactions on the blockchain.
+
+- **`transactionReceipts`**:
+  If `awaitReceipt` is true, this will include the receipts for each transaction, providing details such as success status, gas used, and potentially logs if applicable.
+
+### Defaults
+
+Default settings for the `generate_withdrawal_requests` task:
+
+```yaml
+- name: generate_withdrawal_requests
+  config:
+    limitPerSlot: 0
+    limitTotal: 0
+    limitPending: 0
+    sourcePubkey: ""
+    sourceMnemonic: ""
+    sourceStartIndex: 0
+    sourceStartValidatorIndex: null
+    sourceIndexCount: 0
+    withdrawAmount: 0
+    walletPrivkey: ""
+    withdrawalContract: 0x09Fc772D0857550724b07B850a4323f39112aAaA
+    txAmount: "500000000000000000"
+    txFeeCap: "100000000000"
+    txTipCap: "1000000000"
+    txGasLimit: 200000
+    clientPattern: ""
+    excludeClientPattern: ""
+    awaitReceipt: false
+    failOnReject: false
+```## `get_consensus_specs` Task
 
 ### Description
 The `get_consensus_specs` task retrieves the specifications of the consensus chain. This task is crucial for understanding the current parameters and configurations that govern the consensus layer of the Ethereum network.
@@ -1485,7 +1774,27 @@ Default settings for the `get_consensus_specs` task:
 - name: get_consensus_specs
   config: {}
 ```
-## `get_pubkeys_from_mnemonic` Task
+## `get_execution_block` Task
+
+## `get_execution_block` Task Documentation
+
+### Description
+The `get_execution_block` task is designed to retrieve the most recent block on the chain. This information can be crucial for various purposes, such as tracking chain progress, verifying transactions, or inspecting the block.
+
+### Outputs
+
+- **`header`**:
+  The result of the `eth_getBlockByNumber` call, returning the block headers. 
+
+### Defaults
+Default settings for the `get_execution_block` task:
+
+```yaml
+  - name: get_execution_block
+    id: "get_head_block"
+    title: "Check head block and block hash from EL RPC"
+    timeout: 5m
+```## `get_pubkeys_from_mnemonic` Task
 
 ### Description
 The `get_pubkeys_from_mnemonic` task generates public keys from a given mnemonic phrase. This task is essential for setting up and verifying validator identities in scenarios involving multiple validators derived from a single mnemonic, commonly used in Ethereum staking operations.
@@ -1874,6 +2183,9 @@ The `run_tasks_concurrent` task allows for the parallel execution of multiple ta
 - **`failTaskCount`**:\
   The minimum number of child tasks that need to complete with a "failure" result for the `run_tasks_concurrent` task to stop and return a failure result. A value of 1 means the overall task will fail as soon as one child task fails.
 
+- **`newVariableScope`**:\
+  If set to true, a new variable scope will be created for the child tasks, if not, the child tasks will use the same variable scope as the parent task.
+
 - **`tasks`**:\
   An array of child tasks to be executed concurrently. Each task in this array should be defined according to the standard task structure.
 
@@ -1886,6 +2198,7 @@ Default settings for the `run_tasks_concurrent` task:
   config:
     succeedTaskCount: 0
     failTaskCount: 1
+    newVariableScope: true
     tasks: []
 ```
 ## `sleep` Task
