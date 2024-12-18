@@ -1205,7 +1205,7 @@ Default settings for the `generate_consolidations` task:
     targetPublicKey: ""
     consolidationEpoch: null
     walletPrivkey: ""
-    consolidationContract: 0x01aBEa29659e5e97C95107F20bb753cD3e09bBBb
+    consolidationContract: 0x00431F263cE400f4455c2dCf564e53007Ca4bbBb
     txAmount: "500000000000000000"
     txFeeCap: "100000000000"
     txTipCap: "1000000000"
@@ -1744,7 +1744,7 @@ Default settings for the `generate_withdrawal_requests` task:
     sourceIndexCount: 0
     withdrawAmount: 0
     walletPrivkey: ""
-    withdrawalContract: 0x09Fc772D0857550724b07B850a4323f39112aAaA
+    withdrawalContract: 0x0c15F14308530b7CDB8460094BbB9cC28b9AaaAA
     txAmount: "500000000000000000"
     txFeeCap: "100000000000"
     txTipCap: "1000000000"
