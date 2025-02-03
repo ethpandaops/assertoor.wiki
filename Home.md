@@ -2054,6 +2054,9 @@ The `run_task_matrix` task is designed to execute a specified task multiple time
 - **`failTaskCount`**:\
   The number of child tasks that may to fail (result status "failure") before the `run_task_matrix` task to stops and returns a failure result. A value of 0 means that the appearance of any failure in child tasks will cause the overall task to fail.
 
+- **`failOnUndecided`**:\
+  If set to true, the `run_task_matrix` task will fail if neither the `succeedTaskCount` nor the `failTaskCount` is reached.
+
 - **`matrixValues`**:\
   An array of values that form the matrix. Each value in this array is used to run the child task with a different input.
 
@@ -2073,10 +2076,12 @@ Default settings for the `run_task_matrix` task:
     runConcurrent: false
     succeedTaskCount: 0
     failTaskCount: 0
+    failOnUndecided: true
     matrixValues: []
     matrixVar: ""
     task: {}
 ```
+
 ## `run_task_options` Task
 
 ### Description
@@ -2183,6 +2188,9 @@ The `run_tasks_concurrent` task allows for the parallel execution of multiple ta
 - **`failTaskCount`**:\
   The minimum number of child tasks that need to complete with a "failure" result for the `run_tasks_concurrent` task to stop and return a failure result. A value of 1 means the overall task will fail as soon as one child task fails.
 
+- **`failOnUndecided`**:\
+  If set to true, the `run_tasks_concurrent` task will fail if neither the `succeedTaskCount` nor the `failTaskCount` is reached.
+
 - **`newVariableScope`**:\
   If set to true, a new variable scope will be created for the child tasks, if not, the child tasks will use the same variable scope as the parent task.
 
@@ -2198,6 +2206,7 @@ Default settings for the `run_tasks_concurrent` task:
   config:
     succeedTaskCount: 0
     failTaskCount: 1
+    failOnUndecided: false
     newVariableScope: true
     tasks: []
 ```
